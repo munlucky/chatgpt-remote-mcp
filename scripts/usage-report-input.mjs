@@ -1,7 +1,7 @@
 // Logs can contain legacy or malformed input. Never echo raw records in reports.
 import {constants} from 'node:os';
 import errorCodes from '../src/error-codes.json' with { type: 'json' };
-const tools=new Set("exec_command run_script write_stdin read_process terminate_process list_processes list_directory stat_path read_file read_files write_file replace_in_file apply_patch upload_file download_file publish_file hash_file make_directory copy_path move_path remove_path chmod_path get_work_context checkpoint_work complete_work request_operator_approval get_operator_approval execute_approved_operation".split(" "));
+const tools=new Set("exec_command run_script write_stdin read_process terminate_process list_processes list_directory stat_path read_file read_files write_file replace_in_file apply_patch upload_file download_file publish_file hash_file make_directory copy_path move_path remove_path chmod_path get_work_context checkpoint_work complete_work list_local_mcp_servers list_local_mcp_tools call_local_mcp_tool request_operator_approval get_operator_approval execute_approved_operation".split(" "));
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)?v:null;
 const value=(v,values)=>typeof v==='string'&&values.includes(v)?v:null;
 const safeCodes = new Set(errorCodes);

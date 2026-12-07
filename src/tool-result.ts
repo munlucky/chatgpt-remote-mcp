@@ -44,16 +44,23 @@ export async function runTool(
   formatter?: SuccessResultFormatter,
 ): Promise<CallToolResult> {
   const metrics = requestMetrics.getStore();
-  const started = performance.now();
-  try {
+  return runToolResult(async () => {
     const data = await operation();
     if (metrics && typeof data.running === "boolean") {
       metrics.processRead = { running: data.running, ...(typeof data.hasMore === "boolean" ? {hasMore:data.hasMore} : {}),
         ...(typeof data.output === "string" ? {outputBytes:Buffer.byteLength(data.output),droppedOutputBytes:Number(data.droppedOutputBytes)||0} : {}),
         ...Object.fromEntries(["waitMode","requestedWaitMs","effectiveWaitMs","drainOnly","requestedAfterSeq","nextSeq","responseElapsedMs","responseBudgetMs","responseDeadlineExceeded","persistenceVerification","persistenceState","outputAvailability"].filter(key => data[key] !== undefined).map(key=>[key,data[key]])) };
     }
-    const result = successResult(data, formatter);
-    if (metrics) metrics.toolError = false;
+    return successResult(data, formatter);
+  });
+}
+
+export async function runToolResult(operation: () => Promise<CallToolResult>): Promise<CallToolResult> {
+  const metrics = requestMetrics.getStore();
+  const started = performance.now();
+  try {
+    const result = await operation();
+    if (metrics) metrics.toolError = Boolean(result.isError);
     return result;
   } catch (error) {
     if (metrics) {

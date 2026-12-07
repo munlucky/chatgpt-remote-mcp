@@ -10,6 +10,7 @@ export interface AppConfig {
   operatorApprovalEnabled: boolean;
   operatorApprovalKey: string | undefined;
   operatorApprovalTtlSeconds: number;
+  localMcpConfigFile?: string;
   hostExecutor: HostExecutorConfig;
   kernelHome: string;
   kernelReview: { enabled: boolean; target: "local" | "host"; codexExecutable: string; timeoutMs: number };
@@ -272,6 +273,7 @@ export function loadConfig(
     operatorApprovalEnabled,
     operatorApprovalKey,
     operatorApprovalTtlSeconds: parseInteger(env.MCP_OPERATOR_APPROVAL_TTL_SECONDS, 600, "MCP_OPERATOR_APPROVAL_TTL_SECONDS", 60, 3600),
+    localMcpConfigFile: env.MCP_LOCAL_SERVERS_FILE?.trim(),
     hostExecutor: {
       enabled: hostExecutorEnabled,
       queueDir: hostExecutorQueueDir,

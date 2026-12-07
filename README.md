@@ -339,3 +339,39 @@ See [upstream provenance](UPSTREAM.md) and the preserved
 ## Independent Kernel review
 
 Moonremote can check reviewer availability and run a fresh read-only Codex review through the official Kernel receipt path. See [configuration, execution, and recovery](docs/kernel-review.md). Enable the optional integration before tasks that require independent security review.
+
+### Optional local stdio MCP servers
+
+Set `MCP_LOCAL_SERVERS_FILE` in the machine's `.env` to a JSON file readable by
+the service. In Docker, use the container-visible path under an existing mount.
+Leave the variable empty on machines without workers. Only configured deployments
+advertise the three bridge tools. The registry is read on demand.
+
+For example, a Mac operator can register an installed Qwen worker using its
+existing executable, script and environment settings (replace the example paths):
+
+```json
+{
+  "mcpServers": {
+    "qwen4-worker": {
+      "transport": "stdio",
+      "executionTarget": "host",
+      "cwd": "/absolute/host/workspace",
+      "command": "/absolute/path/to/uv",
+      "args": ["run", "--quiet", "--script", "/absolute/path/to/qwen4_worker_mcp.py"]
+    }
+  }
+}
+```
+
+Use `host` for the native host executor, with host-native executable paths and
+an absolute host-native `cwd`. If omitted, the service default working directory
+must have a host path mapping. Use `local` to start the executable
+inside the service environment. A registration may specify string-valued `env`
+overrides and `timeoutMs` (default 300000). Set the calling MCP client’s request
+timeout to cover the expected inference time as well. Only register trusted servers.
+Enabling the registry makes their tools available to authenticated Moonremote callers.
+
+1. Call `list_local_mcp_servers({})` to see names without starting any worker.
+2. Call `list_local_mcp_tools({"server":"qwen4-worker"})` to see tool names and input schemas. Pass the returned `nextCursor` as `cursor` for another page.
+3. Call `call_local_mcp_tool({"server":"qwen4-worker","tool":"qwen4_health","arguments":{}})` to check this worker. Tool results and child-reported errors pass through. Each operation closes its child connection, so in-memory worker sessions last for one call.

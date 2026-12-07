@@ -1,3 +1,4 @@
+import { createLocalMcpRegistrar } from "./local-mcp.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import { ArtifactService } from "./artifact-service.js";
@@ -119,6 +120,7 @@ export function createServices(config: AppConfig): McpServices {
     fileService,
     executionRecorder,
   );
+  const localMcpTools = createLocalMcpRegistrar(config);
   const fileTools = createFileToolRegistrar(config, fileService);
   const artifactTools = createArtifactToolRegistrar(config, artifactService);
   const batchRead = createBatchReadRegistrar(config, fileService);
@@ -132,6 +134,7 @@ export function createServices(config: AppConfig): McpServices {
   const reviewTools = createKernelReviewToolRegistrar(config, new KernelReviewService(config, processManager, executionRecorder));
   const registerTools: CachedToolRegistrar = (server, onlyTool) => {
     execTools(server, onlyTool);
+    localMcpTools(server, onlyTool);
     fileTools(server, onlyTool);
     artifactTools(server, onlyTool);
     batchRead(server, onlyTool);
